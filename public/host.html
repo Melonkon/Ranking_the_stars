@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ranking the Stars - Host</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            dark: '#1a1a2e',
+            darker: '#16162a',
+            primary: '#6c63ff',
+            secondary: '#ff6b9d',
+            gold: '#ffd93d',
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="bg-dark min-h-screen text-white">
+
+  <!-- ═══ LOBBY ═══ -->
+  <section id="screen-lobby" class="hidden min-h-screen flex flex-col">
+    <div class="text-center pt-8 pb-4">
+      <h1 class="text-3xl font-bold">Ranking the <span class="text-gold">Stars</span></h1>
+      <p class="text-gray-400 mt-1">Join at <span class="text-primary font-mono" id="join-url"></span></p>
+    </div>
+
+    <div class="text-center my-4">
+      <p class="text-gray-400 text-sm uppercase tracking-widest mb-2">Room Code</p>
+      <div id="room-code" class="text-8xl md:text-9xl font-black tracking-[0.3em] text-gold"></div>
+    </div>
+
+    <div class="flex flex-1 gap-6 px-6 pb-6 max-w-7xl mx-auto w-full">
+      <!-- Players -->
+      <div class="w-1/3 bg-darker rounded-2xl p-6">
+        <h2 class="text-xl font-bold mb-4">Players <span id="player-count" class="text-primary">(0)</span></h2>
+        <div id="player-list" class="space-y-2"></div>
+        <p id="waiting-msg" class="text-gray-500 italic mt-4">Waiting for players to join...</p>
+      </div>
+
+      <!-- Statements -->
+      <div class="w-2/3 bg-darker rounded-2xl p-6 flex flex-col">
+        <h2 class="text-xl font-bold mb-4">Statements</h2>
+
+        <!-- Category tabs -->
+        <div id="category-tabs" class="flex flex-wrap gap-2 mb-4"></div>
+
+        <!-- Statement list -->
+        <div id="statement-list" class="flex-1 overflow-y-auto space-y-2 mb-4 max-h-[50vh]"></div>
+
+        <!-- Custom statement input -->
+        <div class="flex gap-2 mt-auto">
+          <input id="custom-statement" type="text" placeholder="Add a custom statement..."
+                 class="flex-1 bg-dark border border-gray-600 focus:border-primary text-white py-2 px-4 rounded-xl outline-none">
+          <button onclick="addCustomStatement()"
+                  class="bg-primary hover:bg-primary/80 text-white font-bold py-2 px-6 rounded-xl transition-colors">
+            Add
+          </button>
+        </div>
+
+        <!-- Selected count & start -->
+        <div class="flex items-center justify-between mt-4">
+          <span id="selected-count" class="text-gray-400">0 statements selected</span>
+          <button id="start-btn" onclick="startGame()" disabled
+                  class="bg-gold hover:bg-gold/80 text-dark font-bold text-lg py-3 px-10 rounded-xl transition-all transform hover:scale-105 disabled:opacity-30 disabled:hover:scale-100">
+            Start Game
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ QUESTION ═══ -->
+  <section id="screen-question" class="hidden min-h-screen flex flex-col items-center justify-center p-8">
+    <p id="round-indicator" class="text-gray-400 text-xl mb-4"></p>
+    <h2 id="question-text" class="text-4xl md:text-6xl font-bold text-center max-w-4xl leading-tight mb-12"></h2>
+    <div class="flex items-center gap-3">
+      <div class="w-4 h-4 bg-primary rounded-full animate-pulse"></div>
+      <p id="submission-progress" class="text-gray-400 text-xl">Waiting for rankings...</p>
+    </div>
+    <button id="force-reveal-btn" onclick="forceReveal()"
+            class="mt-8 bg-gray-700 hover:bg-gray-600 text-white py-2 px-6 rounded-xl transition-colors opacity-0 pointer-events-none">
+      Reveal Now
+    </button>
+  </section>
+
+  <!-- ═══ REVEAL ═══ -->
+  <section id="screen-reveal" class="hidden min-h-screen flex flex-col items-center justify-center p-8">
+    <p id="reveal-statement" class="text-gray-400 text-xl mb-6 text-center max-w-3xl"></p>
+    <div id="reveal-list" class="w-full max-w-lg space-y-3"></div>
+  </section>
+
+  <!-- ═══ SCOREBOARD ═══ -->
+  <section id="screen-scoreboard" class="hidden min-h-screen flex flex-col items-center justify-center p-8">
+    <h2 class="text-3xl font-bold mb-8">Scoreboard</h2>
+    <div id="scoreboard-list" class="w-full max-w-lg space-y-3 mb-8"></div>
+    <button onclick="nextRound()"
+            class="bg-primary hover:bg-primary/80 text-white font-bold text-xl py-4 px-12 rounded-2xl transition-all transform hover:scale-105">
+      Next Round
+    </button>
+  </section>
+
+  <!-- ═══ FINAL ═══ -->
+  <section id="screen-final" class="hidden min-h-screen flex flex-col items-center justify-center p-8 relative overflow-hidden">
+    <div id="confetti-container"></div>
+    <h2 class="text-4xl md:text-5xl font-bold mb-2 animate-bounce-in">Game Over!</h2>
+    <p class="text-gray-400 text-xl mb-10">Final Standings</p>
+    <div id="final-scoreboard" class="w-full max-w-lg space-y-3 mb-10"></div>
+    <a href="/"
+       class="bg-primary hover:bg-primary/80 text-white font-bold text-xl py-4 px-12 rounded-2xl transition-all transform hover:scale-105">
+      Play Again
+    </a>
+  </section>
+
+  <!-- ═══ CONNECTION ERROR ═══ -->
+  <section id="screen-error" class="hidden min-h-screen flex flex-col items-center justify-center p-8">
+    <h2 class="text-3xl font-bold text-red-400 mb-4">Connection Lost</h2>
+    <p class="text-gray-400 mb-8">The connection to the server was lost.</p>
+    <a href="/" class="bg-primary hover:bg-primary/80 text-white font-bold py-3 px-8 rounded-xl">Back to Home</a>
+  </section>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/host.js"></script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ranking the Stars</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            dark: '#1a1a2e',
+            darker: '#16162a',
+            primary: '#6c63ff',
+            secondary: '#ff6b9d',
+            gold: '#ffd93d',
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="bg-dark min-h-screen flex items-center justify-center p-4">
+  <div class="w-full max-w-md text-center">
+    <!-- Title -->
+    <h1 class="text-5xl md:text-6xl font-extrabold text-white mb-2 tracking-tight">
+      Ranking<br>the <span class="text-gold">Stars</span>
+    </h1>
+    <p class="text-gray-400 mb-10 text-lg">The ultimate party ranking game</p>
+
+    <!-- Main menu -->
+    <div id="menu" class="space-y-4">
+      <a href="/host.html"
+         class="block w-full bg-primary hover:bg-primary/80 text-white text-xl font-bold py-4 px-6 rounded-2xl transition-all transform hover:scale-105 shadow-lg shadow-primary/30">
+        Host a Game
+      </a>
+      <button onclick="showJoin()"
+              class="block w-full bg-secondary hover:bg-secondary/80 text-white text-xl font-bold py-4 px-6 rounded-2xl transition-all transform hover:scale-105 shadow-lg shadow-secondary/30">
+        Join a Game
+      </button>
+    </div>
+
+    <!-- Join form -->
+    <div id="join-form" class="hidden space-y-4">
+      <input id="room-code" type="text" maxlength="4" placeholder="ROOM CODE"
+             class="w-full text-center text-4xl font-bold tracking-[0.5em] bg-darker border-2 border-gray-600 focus:border-primary text-white py-4 px-6 rounded-2xl outline-none uppercase placeholder:tracking-normal placeholder:text-2xl">
+      <input id="player-name" type="text" maxlength="20" placeholder="Your name"
+             class="w-full text-center text-xl bg-darker border-2 border-gray-600 focus:border-primary text-white py-4 px-6 rounded-2xl outline-none">
+      <button onclick="joinGame()"
+              class="w-full bg-secondary hover:bg-secondary/80 text-white text-xl font-bold py-4 px-6 rounded-2xl transition-all transform hover:scale-105 shadow-lg shadow-secondary/30">
+        Join!
+      </button>
+      <button onclick="showMenu()"
+              class="w-full text-gray-400 hover:text-white py-2 transition-colors">
+        Back
+      </button>
+      <p id="join-error" class="text-red-400 hidden"></p>
+    </div>
+  </div>
+
+  <script>
+    function showJoin() {
+      document.getElementById('menu').classList.add('hidden');
+      document.getElementById('join-form').classList.remove('hidden');
+      document.getElementById('room-code').focus();
+    }
+
+    function showMenu() {
+      document.getElementById('menu').classList.remove('hidden');
+      document.getElementById('join-form').classList.add('hidden');
+    }
+
+    function joinGame() {
+      const code = document.getElementById('room-code').value.trim().toUpperCase();
+      const name = document.getElementById('player-name').value.trim();
+
+      if (!code || code.length !== 4) {
+        showError('Enter a 4-letter room code!');
+        return;
+      }
+      if (!name) {
+        showError('Enter your name!');
+        return;
+      }
+
+      // Navigate to player page with params
+      window.location.href = `/player.html?code=${encodeURIComponent(code)}&name=${encodeURIComponent(name)}`;
+    }
+
+    function showError(msg) {
+      const el = document.getElementById('join-error');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    // Allow Enter key to submit
+    document.getElementById('room-code').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') document.getElementById('player-name').focus();
+    });
+    document.getElementById('player-name').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') joinGame();
+    });
+  </script>
+</body>
+</html>

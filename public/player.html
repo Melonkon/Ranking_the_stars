@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Ranking the Stars - Player</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            dark: '#1a1a2e',
+            darker: '#16162a',
+            primary: '#6c63ff',
+            secondary: '#ff6b9d',
+            gold: '#ffd93d',
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="bg-dark min-h-screen text-white">
+
+  <!-- ═══ WAITING ═══ -->
+  <section id="screen-waiting" class="hidden min-h-screen flex flex-col items-center justify-center p-6 text-center">
+    <div class="w-16 h-16 rounded-full bg-primary/20 flex items-center justify-center mb-6">
+      <div class="w-8 h-8 rounded-full bg-primary animate-pulse"></div>
+    </div>
+    <h2 class="text-2xl font-bold mb-2">You're in, <span id="display-name" class="text-primary"></span>!</h2>
+    <p class="text-gray-400">Waiting for the host to start the game...</p>
+  </section>
+
+  <!-- ═══ RANKING ═══ -->
+  <section id="screen-ranking" class="hidden min-h-screen flex flex-col p-4">
+    <div class="text-center mb-4">
+      <p id="player-round" class="text-sm text-gray-400 mb-1"></p>
+      <h2 id="player-question" class="text-xl font-bold leading-tight"></h2>
+      <p class="text-gray-500 text-xs mt-2">Drag to reorder. #1 = most likely</p>
+    </div>
+
+    <div id="ranking-list" class="flex-1 space-y-2 mb-4 overflow-y-auto"></div>
+
+    <button id="submit-btn" onclick="submitRanking()"
+            class="w-full bg-gold hover:bg-gold/80 text-dark font-bold text-lg py-4 rounded-2xl transition-all transform active:scale-95 shadow-lg shadow-gold/20">
+      Submit Ranking
+    </button>
+  </section>
+
+  <!-- ═══ SUBMITTED ═══ -->
+  <section id="screen-submitted" class="hidden min-h-screen flex flex-col items-center justify-center p-6 text-center">
+    <div class="text-5xl mb-4">&#x2705;</div>
+    <h2 class="text-2xl font-bold mb-2">Ranking Submitted!</h2>
+    <p id="submit-progress" class="text-gray-400">Waiting for other players...</p>
+  </section>
+
+  <!-- ═══ REVEAL (simplified for player) ═══ -->
+  <section id="screen-reveal" class="hidden min-h-screen flex flex-col items-center justify-center p-6">
+    <p id="player-reveal-statement" class="text-gray-400 text-center mb-6"></p>
+    <div id="player-reveal-list" class="w-full max-w-sm space-y-2 mb-6"></div>
+    <div id="player-round-score" class="text-center"></div>
+  </section>
+
+  <!-- ═══ SCORES ═══ -->
+  <section id="screen-scores" class="hidden min-h-screen flex flex-col items-center justify-center p-6">
+    <h2 class="text-2xl font-bold mb-6">Scoreboard</h2>
+    <div id="player-scoreboard" class="w-full max-w-sm space-y-2 mb-6"></div>
+    <p class="text-gray-400 text-sm">Waiting for next round...</p>
+  </section>
+
+  <!-- ═══ FINAL ═══ -->
+  <section id="screen-final" class="hidden min-h-screen flex flex-col items-center justify-center p-6 text-center relative overflow-hidden">
+    <div id="player-confetti"></div>
+    <h2 class="text-3xl font-bold mb-2">Game Over!</h2>
+    <p class="text-gray-400 mb-6">Final Standings</p>
+    <div id="player-final-scoreboard" class="w-full max-w-sm space-y-2 mb-6"></div>
+    <a href="/"
+       class="bg-primary hover:bg-primary/80 text-white font-bold py-3 px-8 rounded-xl transition-all">
+      Play Again
+    </a>
+  </section>
+
+  <!-- ═══ ERROR ═══ -->
+  <section id="screen-error" class="hidden min-h-screen flex flex-col items-center justify-center p-6 text-center">
+    <h2 class="text-2xl font-bold text-red-400 mb-4">Oops!</h2>
+    <p id="error-message" class="text-gray-400 mb-6"></p>
+    <a href="/" class="bg-primary hover:bg-primary/80 text-white font-bold py-3 px-8 rounded-xl">Back to Home</a>
+  </section>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/player.js"></script>
+</body>
+</html>
